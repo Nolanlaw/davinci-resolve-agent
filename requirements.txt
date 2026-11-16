@@ -1,0 +1,1 @@
+drpkit[zstd] @ git+https://github.com/higuchiki/drpkit.git@af3cedc0f40ae2192929158399667b4d28863dd6
