@@ -1,48 +1,174 @@
-# DaVinci Resolve Agent v0.2.0
+<div align="center">
 
-面向 **DaVinci Resolve Studio 21.2.0.6+** 的专业级本机 MCP 代理与 **Creative Studio OS** 核心工作流。提供 **53 个 MCP 工具**、无头（`-nogui`）自动化支持、中英文节点语义规范化、三层校准 DRX 调色、Fusion `.comp` 双重重开持久化、单写者主机守护进程与三层物理 DRC 交付验收。
+# DaVinci Resolve Agent · Creative Studio OS
 
-## 实机验收结果（DaVinci Resolve Studio 21.2.0.6 `-nogui`）
+**Production-grade local MCP server for DaVinci Resolve Studio 21.2.0.6+ — 53 tools, headless `-nogui` Fusion/DRX persistence, i18n color semantics, single-writer daemon & 3-layer FFmpeg physical DRC.**
 
-- **隔离真机全量 E2E（`scripts/spikes/live-e2e-resolve.py`）**：**8/8 全绿通过**，且生产偏好文件 SHA-256 零变动、退出零残留进程：
-  1. `resolve_clip_effects_212`：枚举 95 个 OFX，挂载“高斯模糊”，保存并重开工程读回持久化效果后干净删除
-  2. `resolve_timeline_ops_212`：`AnalyzeAudioLevels`（`-20.70 LUFS / -4.14 dBTP`）、`CopyAttributes`（`opacity=93.0`）、`SetRightOffset` 精确修剪与恢复
-  3. `resolve_describe_grade_i18n`：中文 UI 工具名（“一级平衡”、“饱和度，色相与亮度 混合”）规范化为 canonical ID 并读回 CDL
-  4. `resolve_fusion_comp_builder`：`ExportFusionComp` + `ImportFusionComp` 双重重开持久化读回 `Phase4Title` 与 `Phase4Transform`
-  5. `resolve_drx_grade_tiered`：生成 tier-1 DRX（1,487B）、实机 `ApplyGradeFromDRX` 并保存重开读回 `Saturation=1.34`
-  6. `resolve_export_frame_fixed`：offset 0 与 10 出帧，播放头零漂移且帧间像素差异明确
-  7. `resolve_verify_deliverable_3layer`：真实 NVENC H.264 渲染 `1920×1080 24fps bt709` MP4，通过 84 帧全解零异常 + `-21.2 LUFS / -4.2 dBTP` 三层物理 DRC
-  8. `resolve_photo_album_212`：实机复现官方 `#336` 保护并验证 `create_from_photos` 成功建册。
+[![MCP](https://img.shields.io/badge/Protocol-MCP-1f6feb?style=flat-square)](https://modelcontextprotocol.io/)
+[![Release](https://img.shields.io/badge/Release-v0.2.0-2da44e?style=flat-square)](https://github.com/Nolanlaw/davinci-resolve-agent/releases/tag/v0.2.0)
+[![Host](https://img.shields.io/badge/DaVinci%20Resolve%20Studio-21.2.0.6%2B-ff6b35?style=flat-square)](https://www.blackmagicdesign.com/products/davinciresolve)
+[![Live E2E](https://img.shields.io/badge/Headless%20Live%20E2E-8%2F8%20PASS-2da44e?style=flat-square)](#verified-real-host-benchmarks)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781?style=flat-square)](LICENSE)
 
-## 核心架构与目录
+**English** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Agent Skill](SKILL.md)
 
-| 模块 | 路径 | 说明 |
-| --- | --- | --- |
-| MCP 统一入口（53 工具） | `scripts/resolve-mcp-local.py`、`scripts/mcp/resolve_recipes.py` | 暴露上游 + 15 项本地专业工具 |
-| Resolve 21.2 专业能力 | `scripts/mcp/resolve_pro_212.py`、`resolve_drx_tiered.py` | OFX、时间线、Photo 相册、i18n 节点语义、Fusion 持久化、三层 DRX |
-| 既有影视后期工作流 | `scripts/workflows/resolve/`、`assemble-verified-render.py` | SmartSwitch 多机位、DRP 片段/音频关键帧、Fairlight WAV、SAM2 主体追踪、VST3 离线渲染、彩条修复 |
-| 核心物理验证与守护进程 | `scripts/core/verify_engine.py`、`color_pipeline_contract.py`、`scripts/daemon/` | FFmpeg 全帧/NCLC/EBU R128 物理 DRC 与单写者守护进程客户端 |
+---
 
-## 安装与配置
+**Creative Studio OS Suite:**
+[Photoshop Agent](https://github.com/Nolanlaw/photoshop-agent) ·
+[Lightroom Classic Agent](https://github.com/Nolanlaw/lightroom-classic-agent) ·
+[**DaVinci Resolve Agent**](https://github.com/Nolanlaw/davinci-resolve-agent)
 
-1. 安装 **DaVinci Resolve Studio 21.2+**，在偏好设置中开启 `External scripting using: Local`。
-2. 安装 **Python 3.12**、**Node.js 22+** 与带 `ffprobe` 的 **FFmpeg**（设置 `CREATIVE_FFMPEG_DIR` 或加入 `PATH`；非默认 Resolve 路径请设置 `RESOLVE_INSTALL_DIR`）：
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-3. 复制 [`mcp.config.example.json`](mcp.config.example.json) 或 [`codex.config.example.toml`](codex.config.example.toml)，将 `${CREATIVE_AGENT_ROOT}`、`${PYTHON_BIN}`、`${NODE_BIN}` 替换为本机绝对路径后注册到 MCP 客户端。
+</div>
 
-## 验证命令
+---
+
+## Why DaVinci Resolve Agent?
+
+Community Resolve MCP servers break on non-English UI locales, lose Fusion comps after `-nogui` project reloads, suffer playhead drift when grabbing preview frames, apply uncalibrated DRX parameters blindly, and never run physical FFmpeg/EBU R128 checks on rendered deliverables.
+
+**DaVinci Resolve Agent** integrates a hardened 53-tool MCP stack verified live on **DaVinci Resolve Studio 21.2.0.6 (`-nogui`)**:
+
+| Dimension | Typical Resolve MCP Wrappers | DaVinci Resolve Agent (`v0.2.0`) |
+| :--- | :--- | :--- |
+| **Resolve 21.2 Native APIs** | Outdated 19/20 bindings; broken Photo Album API | **Native 21.2 suite**: 95+ OFX management, `AnalyzeAudioLevels`, `CopyAttributes`, `SetLeft/RightOffset`, Photo Album `#336` guard + `create_from_photos` bypass |
+| **Localized UI Handling** | Hardcoded English node names fail on Chinese UI | **`resolve_describe_grade_i18n`** canonicalizes localized tool names (e.g., `一级平衡` → `primary_balance`) alongside live CDL/LUT readback |
+| **Headless `-nogui` Fusion** | Comps vanish after Save/Close/Reopen | **Proven double-reopen persistence** (`ExportFusionComp → Reopen → OpenPage("fusion") → ImportFusionComp → SaveProject`) |
+| **Tiered DRX Calibration** | Writes uncalibrated binary fields | **`resolve_drx_grade_tiered`** enforces empirical calibration tiers + blocks unannotated `.cube` LUTs + codec round-trip verification |
+| **Zero-Drift Frame Preview** | Grabs shift the timeline playhead | **`resolve_export_frame_fixed`** restores exact playhead TC with zero drift |
+| **3-Layer Deliverable DRC** | No render decode or loudness audit | **`resolve_verify_deliverable_3layer`**: full-frame FFmpeg decode, NCLC/CICP tags, black/freeze/color-bar anomaly detection & ITU-R BS.1770 LUFS/True Peak (calibrated to `0.05 LU / 0.01 dB`) |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Client["AI Client<br/>Claude / Cursor / Codex / Antigravity"] -->|"MCP stdio (53 tools)"| Facade["resolve-mcp-local.py<br/>37 Upstream + 16 Local Pro/Recipe Tools"]
+  Facade -->|"Idempotent Job / GPU Lease"| Daemon["Single-Writer Daemon<br/>SQLite WAL · VRAM Arbiter"]
+  Facade -->|"DaVinciResolveScript + DRP/DRX"| Host["DaVinci Resolve Studio 21.2 (-nogui / GUI)"]
+  Host -->|"Save → Close → Reopen + NVENC Render"| Readback["Native Project Readback<br/>OFX · Fusion .comp · DRX CDL · Playhead TC"]
+  Readback -->|"Rendered MP4 / MOV / WAV"| DRC["3-Layer Physical DRC (verify_engine.py + FFmpeg)<br/>Full Decode · NCLC/CICP · Anomaly Scan · EBU R128"]
+```
+
+---
+
+## Visual Demo (Pre-Public Media Slot)
+
+> _Repository is currently **Private**. Before any public release, drop 2–3 real workflow visuals or clips here:_
+> - `docs/media/demo-smartswitch-multicam.gif` — YuNet wide-angle ranking + SmartSwitch multicam cut & DRP persistence
+> - `docs/media/demo-fusion-drx.png` — Headless Fusion `.comp` + tier-1 DRX grade reopen readback
+> - `docs/media/demo-3layer-drc.png` — Real NVENC H.264 render passing 84-frame full decode + EBU R128 report
+
+---
+
+## Capability Matrix (53 MCP Tools)
+
+| Layer | Count | Key Capabilities |
+| :--- | :---: | :--- |
+| **Resolve 21.2 Pro & Verification Tools** | **9** | `resolve_clip_effects_212`, `resolve_timeline_ops_212`, `resolve_photo_album_212`, `resolve_describe_grade_i18n`, `resolve_fusion_comp_builder`, `resolve_drx_grade_tiered`, `resolve_export_frame_fixed`, `resolve_verify_deliverable_3layer`, `resolve_daemon_control` |
+| **Commercial Post-Production Workflows** | **7** | `resolve_rank_wide_camera` (YuNet), `resolve_smart_switch`, `resolve_edit_clip_drp` (drpkit), `resolve_track_subject_matte` (SAM 2.1), `resolve_apply_subject_matte`, `resolve_render_vst_stem` (Pedalboard VST3), `resolve_verify_render` |
+| **Upstream Resolve MCP Core** | **37** | Project/folder/database management, media pool & storage, timeline/markers/AI/versioning, color groups, gallery stills, Fusion/Fuse/LUT/DCTL, render presets & queue |
+
+---
+
+## 1-Minute Quickstart
+
+### Prerequisites
+- **Windows 10/11 (x64)** with **DaVinci Resolve Studio 21.2.0.6+** (`Preferences → System → General → External scripting using: Local`)
+- **Python 3.12**, **Node.js 22+**, and **FFmpeg / ffprobe** on `PATH` (or `CREATIVE_FFMPEG_DIR`)
+
+### 1. Install Dependencies
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 2. Register in Your MCP Client
+
+<details open>
+<summary><b>Claude Desktop / Cursor / Antigravity (<code>mcp.config.example.json</code>)</b></summary>
+
+Replace `${CREATIVE_AGENT_ROOT}`, `${PYTHON_BIN}`, and `${NODE_BIN}` with absolute paths (see [mcp.config.example.json](mcp.config.example.json)):
+
+```json
+{
+  "mcpServers": {
+    "creative_resolve": {
+      "command": "${PYTHON_BIN}",
+      "args": ["-B", "-X", "utf8", "${CREATIVE_AGENT_ROOT}/scripts/resolve-mcp-local.py"],
+      "cwd": "${CREATIVE_AGENT_ROOT}",
+      "env": {
+        "NODE_BIN": "${NODE_BIN}",
+        "RESOLVE_MCP_LOG_FILE": "",
+        "DAVINCI_RESOLVE_MCP_UPDATE_MODE": "off"
+      }
+    }
+  }
+}
+```
+</details>
+
+<details>
+<summary><b>Codex CLI (<code>codex.config.example.toml</code>)</b></summary>
+
+Copy [codex.config.example.toml](codex.config.example.toml) into `~/.codex/config.toml` and replace path placeholders.
+</details>
+
+### Environment Variables
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `CREATIVE_FFMPEG_DIR` | No | `PATH` | Directory containing `ffmpeg.exe` & `ffprobe.exe` for Layer 3 DRC |
+| `RESOLVE_INSTALL_DIR` | No | Standard Blackmagic path | Custom DaVinci Resolve installation directory |
+| `RESOLVE_SCRIPT_API` | No | Standard Blackmagic SDK path | Custom Resolve Scripting `Modules` parent folder |
+| `NODE_BIN` | No | `node` | Node.js binary used by the DRX codec & daemon client |
+| `DAVINCI_RESOLVE_MCP_UPDATE_MODE` | No | `off` | Disables runtime update network calls |
+
+---
+
+## Verified Real-Host Benchmarks
+
+Measured directly on **Windows x64 + DaVinci Resolve Studio `21.2.0.6` (`-nogui`) + RTX 4060 NVENC + FFmpeg 9.0.2**:
+
+| Verification Suite | Scope | Measured Result |
+| :--- | :--- | :--- |
+| **Isolated Headless `-nogui` Live E2E** | OFX (95 enumerated, Gaussian Blur reopen/delete), Timeline (`-20.70 LUFS / -4.14 dBTP`, `CopyAttributes`, `SetRightOffset`), Chinese i18n grade, Fusion `.comp` double-reopen, tier-1 DRX reopen (`Saturation=1.34`), zero-drift frames, real NVENC H.264 `1920×1080 24fps bt709` MP4 (84 frames, 0 anomalies, `-21.2 LUFS / -4.2 dBTP`), Photo Album `#336` guard | **8 / 8 PASS** · Production `config.dat` & `dblist.conf` SHA-256 unchanged · 0 stray PIDs |
+| **MCP Stdio Surface Benchmark** | 53 tools (`initialize` / `tools/list` / warm recipe call) | Init `5.42s` · List `4.60 ms` · Warm call `6.44 ms` · 163.6 KB schema |
+| **Metamorphic & Differential Calibration** | Synthetic anomaly injection (red/black/color-bars/true-peak) + FFmpeg oracle cross-check | **42 / 42 Python PASS** · Loudness delta `0.05 LU`, True Peak delta `0.01 dB` |
+
+---
+
+## Safety Guarantees & Known Boundaries
+
+- **Production Preference Guard**: Isolated E2E verifies `config.dat` and `dblist.conf` SHA-256 unchanged before and after every run.
+- **Deliver Context Restoration**: Explicitly re-binds `SetCurrentTimeline()` and `ColorSpaceTag/GammaTag="Rec.709"` before queuing Deliver jobs so Photo Album operations never hijack renders into JPEG stills.
+- **Honest Host Boundaries**:
+  - `AddToPhotoAlbum` returns `null` in Resolve 21.2 (upstream `#336`); guarded with `PHOTO_ALBUM_EMPTY_RETURN` and bypassed via `create_from_photos`.
+  - `RippleDeleteSilence` is not callable in `-nogui` timeline context (recorded honestly as `callable: false`).
+  - USD Hydra 2.0 3D scene graphs and full-length feature multi-cam + SAM 2.1 + VST3 chained studio runs are queued for next-stage showcase verification.
+
+---
+
+## Testing
 
 ```powershell
-# 离线单测 + 蜕变/差分校准（需可用 FFmpeg）
-python -m unittest tests/test_core_kernel.py tests/test_edit_resolve_clip.py tests/test_resolve_mcp_local.py tests/test_phase3_tail_and_pipelines.py tests/test_metamorphic_and_differential.py
+# Offline regression + FFmpeg metamorphic/differential calibration
+python -m unittest discover -s tests -p "test_*.py"
 
-# 隔离无头真机全量 E2E（需先关闭运行中的 Resolve）
+# Isolated headless -nogui live E2E (close any running Resolve first)
 python scripts/spikes/live-e2e-resolve.py --dry-run
 python scripts/spikes/live-e2e-resolve.py --out-dir ./runs/live-resolve
 ```
 
-## 恢复与许可
+---
 
-所有剪辑修改应针对新副本时间线或导出新 DRP；回滚请直接切回原时间线或上一个 DRP。SAM 2.1 与 YuNet 模型权重按需单独下载。第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+## Roadmap
+
+- [ ] Full-length commercial showcase chaining SmartSwitch + SAM 2.1 + VST3 + HDR10 PQ delivery
+- [ ] Cross-app `Lightroom Classic ↔ Photoshop ↔ DaVinci Resolve` live studio pipeline
+- [ ] `uvx` packaging & GitHub Actions CI prior to public release
+
+## Third-Party Notices & License
+
+- Third-party open-source dependencies (MIT; optional SAM 2 Apache-2.0) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`.
+- Original code in this private repository is currently **All Rights Reserved** — see [LICENSE](LICENSE).

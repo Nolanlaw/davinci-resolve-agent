@@ -1,0 +1,19 @@
+Copyright (c) 2026 Nolanlaw. All rights reserved.
+
+This repository and its original source code, documentation, and engineering
+artifacts are currently PRIVATE and proprietary.
+
+No license or right is granted to copy, modify, distribute, publish, sublicense,
+or use any original portion of this repository without prior written permission
+from the copyright holder.
+
+Third-Party Components:
+This repository integrates or references third-party open-source software
+(licensed under MIT / Apache-2.0) as listed in THIRD_PARTY_NOTICES.md and the
+licenses/ directory. Each third-party component remains governed solely by its
+respective original license terms.
+
+Future Licensing Note:
+When/if this repository is made public in the future, this notice may be
+replaced by an OSI-approved open-source license (such as Apache-2.0 or MIT)
+in a dedicated release commit.
