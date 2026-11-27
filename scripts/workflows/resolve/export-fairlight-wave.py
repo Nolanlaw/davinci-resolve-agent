@@ -22,7 +22,7 @@ def main():
     if target.suffix.lower() != ".wav" or target.exists():
         parser.error("Choose a new .wav path")
 
-    helpers = runpy.run_path(str(ROOT / "scripts/resolve-runtime.py"))
+    helpers = runpy.run_path(str(ROOT / "scripts/production-resolve.py"))
     helpers["setup"]()
     import DaVinciResolveScript as dvr
     require = helpers["require"]
@@ -58,7 +58,7 @@ def main():
         time.sleep(.35)
     status = project.GetRenderJobStatus(job)
     require(status.get("JobStatus") == "Complete" and target.is_file(), f"PCM render {job}: {status}")
-    ffprobe, ffmpeg = (helpers["tool"](name) for name in ("ffprobe", "ffmpeg"))
+    ffprobe, ffmpeg = (helpers["BIN"] / (name + ".exe") for name in ("ffprobe", "ffmpeg"))
     media = json.loads(subprocess.check_output([str(ffprobe), "-v", "error", "-show_streams", "-of", "json", str(target)]))
     streams = media["streams"]
     require(len(streams) == 1 and streams[0]["codec_name"] == "pcm_s24le" and streams[0]["sample_rate"] == "48000",

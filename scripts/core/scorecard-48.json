@@ -1,0 +1,1437 @@
+{
+  "schema": "creative-scorecard/v1",
+  "source": "v3.0 计划书第 2 节权威工单表（Phase 0–4 全量执行与三软终极隔离真机重开实测定档 2026-11-27）",
+  "work_orders": [
+    {
+      "id": "P01",
+      "title": "文档/多画板/位深/PSB(>2GB) 管理",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "DOM 重开读回尺寸/位深/ICC/画板",
+      "verification_scope": "计划书记为部分通过。现存 MCP 回执覆盖宿主 ping 和版本，S1 覆盖原生 JSX 文档/图层热态样本。多画板与大于 2 GB 的 PSB Oracle 待完整验收。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/photoshop-268/spike-photoshop-268.json",
+          "coverage": "原生 JSX 热态样本"
+        },
+        {
+          "path": "evidence/bootstrap-adobe/photoshop-host.json",
+          "coverage": "MCP 宿主 ping 和版本"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P02",
+      "title": "图层栈/图层组/剪切蒙版/27 混合模式",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "拓扑与属性重开全量一致",
+      "verification_scope": "Photoshop 26.8.0 两轮隔离实测（photoshop-r6/r8）通过图层组 Phase 4 Group、剪切蒙版 Phase 4 Multiply 与 BlendMode.MULTIPLY 另存重开回读、16/8-bit 物理 DRC 及源 SHA-256 零变动；全 27 混合模式穷举待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/photoshop-268/spike-photoshop-268.json",
+          "coverage": "原生 JSX 图层热态样本"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机图层组+剪切蒙版+正片叠底重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测图层组+剪切蒙版重开与物理 DRC"
+        }
+      ],
+      "p50_ms": 8388.678,
+      "p95_ms": 8812.151,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机图层组+剪切蒙版+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          8859.204,
+          7918.152
+        ]
+      }
+    },
+    {
+      "id": "P03",
+      "title": "Blend If 混合颜色带与全参数图层样式",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "描述符回读 + 100% ROI 像素核对",
+      "verification_scope": "Photoshop 26.8.0 实测 photoshop_blend_if_and_styles（photoshop-r8）：以二进制核对后的 SrcB/Srcl/SrcW/Srcm 与 DstB/Dstl/DstW/Dstt 写回 Blend If 8 滑块与 Stroke 图层样式，另存重开通过图层 json 描述符完整读回全部 8 滑块与 layerEffects 并通过物理 DRC（9,481 ms）。",
+      "evidence": [
+        {
+          "path": "tests/test_phase2_pro_expansion.mjs",
+          "coverage": "stdio 离线固定 JSX 计划与单步撤销校验"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机执行无报错落盘与重开诊断"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 Blend If 8 滑块 json 读回+图层样式重开与物理 DRC"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P04",
+      "title": "精密选区与蒙版精修（色彩范围/羽化/并交差/矢量蒙版）",
+      "tiers": [
+        "T1",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "选区边界回读 + 蒙版补集零变动",
+      "verification_scope": "Photoshop 26.8.0 多轮实测 photoshop_selection_and_mask_ops（色彩范围+羽化），另存 16-bit PSD 关闭重开读回 4 通道并通过 16-bit sRGB 物理 DRC，源哈希零变动。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.mjs",
+          "coverage": "固定 JSX、补集阈值、原件别名拦截与模拟重开后独占发布"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 选区通道保存重开与物理 DRC"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "8/16-bit 蒙版补集恒等与 1-LSB ROI 零泄漏验证"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 选区通道保存重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 16-bit 选区通道重开与物理 DRC"
+        }
+      ],
+      "p50_ms": 18343.682,
+      "p95_ms": 20730.062,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机 16-bit 选区+羽化+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          15692.149,
+          20995.215
+        ]
+      }
+    },
+    {
+      "id": "P05",
+      "title": "极细发丝/薄纱/玻璃抠图与去溢色",
+      "tiers": [
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "深/浅/棋盘三底色 100% 裁切目检",
+      "verification_scope": "已收编 photoshop_hair_isolation。MCP 离线 dry-run 和既有 CLI 已验。三底色实拍目检待按 Oracle 验收。",
+      "evidence": [
+        {
+          "path": "tests/test_photoshop_mcp_local.mjs",
+          "coverage": "离线 MCP 工具计划"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P06",
+      "title": "全套非破坏性调整图层与 3D LUT",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "直方图 + 色彩契约读回",
+      "verification_scope": "Photoshop 26.8.0 多轮实测 photoshop_adjustment_layers_and_lut（曲线+带空间声明 3D .cube LUT），另存 16-bit PSD 关闭重开读回 4 图层并通过物理 DRC，源哈希零变动。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.mjs",
+          "coverage": "调整图层描述符、UNANNOTATED_LUT_FORBIDDEN、LUT SHA-256 与坏参数拒绝"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机曲线+3D LUT 调整图层重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 曲线+3D LUT 重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 16-bit 曲线+3D LUT 重开与物理 DRC"
+        }
+      ],
+      "p50_ms": 14663.072,
+      "p95_ms": 16060.761,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机曲线+3D LUT+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          13110.085,
+          16216.06
+        ]
+      }
+    },
+    {
+      "id": "P07",
+      "title": "Camera Raw 智能滤镜 (ACR Smart Filter)",
+      "tiers": [
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "硬门禁——重开 PSD 能再次点开 ACR 并读回同一参数",
+      "verification_scope": "Photoshop 26.8.0 多轮真机 MCP stdio 实测 photoshop_acr_smart_filter，另存 16-bit PSD 关闭重开确认智能对象可编辑且 ActionDescriptor 读回 Ex12=0.2、Cl12=8 并通过物理 DRC。",
+      "evidence": [
+        {
+          "path": "tests/test_phase2_pro_expansion.mjs",
+          "coverage": "stdio 离线固定 JSX 计划与参数校验"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop/live-e2e-photoshop.json",
+          "coverage": "首轮 Photoshop 26.8 实机 ACR 智能滤镜重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "复测 Photoshop 26.8 实机 ACR 智能滤镜重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit ACR 智能滤镜重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 16-bit ACR 智能滤镜重开与物理 DRC"
+        }
+      ],
+      "p50_ms": 11685.358,
+      "p95_ms": 15875.499,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "四轮 Photoshop 26.8.0 实机 ACR 智能滤镜+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          11956.011,
+          8731.308,
+          11414.704,
+          16567.173
+        ]
+      }
+    },
+    {
+      "id": "P08",
+      "title": "8/16-bit 商业人像与产品精修（频率分离/中性灰 D&B/CAF）",
+      "tiers": [
+        "T1",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "16-bit 阶调无断层 + 100% 前后裁切对比",
+      "verification_scope": "已收编 photoshop_local_retouch。MCP 离线 dry-run 和既有 CLI 已验。16-bit 原生成品 Oracle 待补。",
+      "evidence": [
+        {
+          "path": "tests/test_photoshop_mcp_local.mjs",
+          "coverage": "离线 MCP 工具计划"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P09",
+      "title": "智能对象与商业包装样机批量换图",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "变形网格坐标读回 + 逐 SKU PSD 重开",
+      "verification_scope": "已收编 photoshop_mockup_batch 和 photoshop_mockup_quad。MCP 离线 dry-run 和既有 CLI 已验。变形网格和逐 SKU 重开待补。",
+      "evidence": [
+        {
+          "path": "tests/test_photoshop_mcp_local.mjs",
+          "coverage": "离线 MCP 工具计划"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P10",
+      "title": "液化 / Puppet Warp / 透视变形 / 置换图",
+      "tiers": [
+        "T2",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "100% ROI 自然度 + 结构变形可编辑保留",
+      "verification_scope": "Photoshop 26.8.0 两轮实测 photoshop_warp_and_displace 同时通过智能对象 perspective_warp 透视变形与 displace（修正 Dspl 四字符 ID）置换滤镜，均另存重开读回并通过物理 DRC，源哈希零变动；Liquify 网格文件实机加载待补。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.mjs",
+          "coverage": "智能对象操作顺序、错序四边形和缺失置换图"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机智能对象透视变形重开与物理 DRC（含 displace 诊断）"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机智能对象透视变形与 Dspl 置换滤镜双通过"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测透视变形与 Dspl 置换滤镜双通过"
+        }
+      ],
+      "p50_ms": 10733.144,
+      "p95_ms": 11512.041,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机透视变形与 Dspl 置换滤镜重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          9762.27,
+          10264.403,
+          11201.884,
+          11566.775
+        ]
+      }
+    },
+    {
+      "id": "P11",
+      "title": "矢量钢笔路径、贝塞尔锚点与布尔运算",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "路径闭合/锚点数回读 + SVG 比对",
+      "verification_scope": "Photoshop 26.8.0 两轮真机 MCP stdio 实测 photoshop_vector_path_and_typography，重开验证闭合 4 锚点贝塞尔路径拓扑与物理 DRC。",
+      "evidence": [
+        {
+          "path": "tests/test_phase2_pro_expansion.mjs",
+          "coverage": "stdio 离线路径与排版 JSX 计划校验"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop/live-e2e-photoshop.json",
+          "coverage": "首轮 Photoshop 26.8 实机贝塞尔路径与排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "复测 Photoshop 26.8 实机贝塞尔路径与排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机闭合 4 锚点贝塞尔路径与排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测贝塞尔路径与排版重开"
+        }
+      ],
+      "p50_ms": 14371.872,
+      "p95_ms": 17611.074,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "四轮 Photoshop 26.8.0 实机路径+中文排版+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          13395.634,
+          11540.728,
+          15348.11,
+          18010.421
+        ]
+      }
+    },
+    {
+      "id": "P12",
+      "title": "专业排版与 CJK 竖排/混排/OpenType",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "字体未替换 + 边界盒无溢文 + 重开可再编辑",
+      "verification_scope": "Photoshop 26.8.0 两轮真机 MCP stdio 实测 photoshop_vector_path_and_typography，验证 MicrosoftYaHei 字体未替换、中文“相机 · Phase 4”重开可编辑读回与物理 DRC；CJK 竖排与 OpenType 特性待补。",
+      "evidence": [
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop/live-e2e-photoshop.json",
+          "coverage": "首轮 Photoshop 26.8 实机中文字体排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "复测 Photoshop 26.8 实机中文字体排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 MicrosoftYaHei 中文排版重开"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测中文字体排版重开与物理 DRC"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "P13",
+      "title": "通道计算、多级亮度蒙版与专色分版",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "通道位深与直方图核对",
+      "verification_scope": "Photoshop 26.8.0 真机 MCP stdio 实测 photoshop_luminosity_masks_and_channels（Lights_1/Darks_1），另存 16-bit PSD 关闭重开读回 5 通道并通过 16-bit sRGB 物理 DRC（8,468 ms）。",
+      "evidence": [
+        {
+          "path": "tests/test_phase2_pro_expansion.mjs",
+          "coverage": "stdio 离线亮度蒙版与通道 JSX 计划校验"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 5 通道亮度蒙版重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 5 通道亮度蒙版重开与物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 16-bit 5 通道亮度蒙版重开与物理 DRC"
+        }
+      ],
+      "p50_ms": 11018.28,
+      "p95_ms": 12103.216,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机 16-bit 亮度蒙版+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          9812.794,
+          12223.765
+        ]
+      }
+    },
+    {
+      "id": "P14",
+      "title": "色彩管理、CMYK 印刷软打样与 32-bit EXR",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "嵌入 ICC + DPI >= 300 + 溢色预警报告",
+      "verification_scope": "Photoshop 26.8.0 两轮实测 photoshop_color_preflight_and_print（改用 ActionManager 整数 depth 属性），验证 16-bit sRGB 文档、300 DPI、嵌入 ICC 另存重开并通过 16-bit 物理 DRC；CMYK 软打样与 32-bit EXR 实机导出待补。",
+      "evidence": [
+        {
+          "path": "tests/test_core_kernel.mjs",
+          "coverage": "离线色彩契约"
+        },
+        {
+          "path": "tests/test_core_kernel.py",
+          "coverage": "图像物理检查"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机色彩预检位深诊断"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "色彩契约规范哈希与图像 ICC/DPI/位深差分校准"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 16-bit 色彩预检与 300 DPI 重开物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测 16-bit 色彩预检与物理 DRC"
+        }
+      ],
+      "p50_ms": 10002.096,
+      "p95_ms": 10742.275,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机 16-bit 色彩预检+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          10824.517,
+          9179.674
+        ]
+      }
+    },
+    {
+      "id": "P15",
+      "title": "焦点/中值堆栈、.atn 动作与变量数据集批出图",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "批清单 100% 产物校验与哈希",
+      "verification_scope": "Photoshop 26.8.0 两轮实测 photoshop_stack_actions_and_batch 同时通过 focus_median_stack（依据官方 Statistics.jsx 使用 Nm+medn 构建可编辑中值智能对象堆栈并重开过物理 DRC）与 csv_batch_plan 唯一路径和输入 SHA-256 清单；.atn 动作实机回放待补。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.mjs",
+          "coverage": "堆栈模式、Action 参数拒绝、CSV 唯一路径、覆盖拦截与输入 SHA-256"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机 CSV 批次计划通过与中值堆栈诊断"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机智能对象中值堆栈重开与 CSV 批次清单双通过"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测中值堆栈与 CSV 批次清单双通过"
+        }
+      ],
+      "p50_ms": 11452.36,
+      "p95_ms": 11595.499,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机智能对象中值堆栈+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          11293.318,
+          11611.403
+        ]
+      }
+    },
+    {
+      "id": "P16",
+      "title": "时间轴帧动画与自由压感艺术手绘",
+      "tiers": [
+        "T2",
+        "T4"
+      ],
+      "status": "verified_mcp",
+      "oracle": "渲染帧序列解码 + 人类可无缝接管原 PSD",
+      "verification_scope": "Photoshop 26.8.0 两轮实测 photoshop_timeline_and_stroke_handoff 的 stroke_path（向 paintbrushTool 类写入 diameter=5/hardness=90/opacity=80 并完成读回与贝塞尔路径描边，另存重开过物理 DRC），并保留压感艺术手绘人类交接清单与时间轴离线计划。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.mjs",
+          "coverage": "固定 JSX 与单步撤销、帧和关键帧计划、描边与人类压感交接清单"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r2/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机路径描边单位诊断"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r6/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 实机画笔路径描边与重开物理 DRC"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+          "coverage": "Photoshop 26.8 13/13 全绿终测画笔路径描边与重开物理 DRC"
+        }
+      ],
+      "p50_ms": 9353.422,
+      "p95_ms": 9744.291,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/photoshop-r8/live-e2e-photoshop.json",
+        "scope": "两轮 Photoshop 26.8.0 实机画笔路径描边+重开+物理 DRC",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          9787.721,
+          8919.123
+        ]
+      }
+    },
+    {
+      "id": "L01",
+      "title": "海量目录检索、EXIF 聚合与去重诊断",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "计数与 Catalog 实测 1:1 吻合",
+      "verification_scope": "Lightroom Classic 15.0 隔离目录实测导入真实 Canon .cr2 RAW、元数据读回、HandlerCreative15 增量目录索引（export_catalog_delta_index）、变更观察者（register_change_observers）与跨关闭重启目录重开验证（catalog_reopened count=1, id=57），源 RAW 与插件 SHA-256 精确零变动。",
+      "evidence": [
+        {
+          "path": "evidence/bootstrap-adobe/lightroom-acceptance.json",
+          "coverage": "真实目录四张照片"
+        },
+        {
+          "path": "evidence/bootstrap-adobe/lightroom-reopen.json",
+          "coverage": "重开后照片元数据"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r5/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 隔离端口 58973/58974 实机导入、增量索引与变更观察者"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 全量隔离目录导入、增量索引、观察者与重开读回"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L02",
+      "title": "连拍商业选片（睁闭眼/跑焦/重复分组）",
+      "tiers": [
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "标星/旗标重开读回 + 误杀抽检",
+      "verification_scope": "lightroom_photo_triage 已经 stdio 实测。原生标星/旗标重开及选片误杀抽检待补。",
+      "evidence": [
+        {
+          "path": "tests/test_lightroom_mcp_local.mjs",
+          "coverage": "stdio 选片测试"
+        },
+        {
+          "path": "tests/test_photo_triage.py",
+          "coverage": "离线选片算法"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L03",
+      "title": "基础显影、白平衡、影调与 RGB 曲线",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "参数容差读回 + 直方图防裁切",
+      "verification_scope": "依计划书保留 MCP 实测状态。已核对基础目录与导出回执，完整 RGB 曲线 Oracle 待补。",
+      "evidence": [
+        {
+          "path": "evidence/bootstrap-adobe/lightroom-exports-qc.json",
+          "coverage": "既有真实导出格式与哈希"
+        },
+        {
+          "path": "evidence/bootstrap-adobe/lightroom-reopen.json",
+          "coverage": "重开基础元数据"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L04",
+      "title": "HSL、Color Grading 三轮与全局 Point Color",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "写后读回 + 目标色块 ΔE 核对",
+      "verification_scope": "Lightroom Classic 15.0 真机隔离目录实测 HandlerCreative15.point_color_swatches（读取实机 RAW id=57 当前色板索引），原 RAW 与插件 SHA-256 精确恢复；目标色块 ΔE 写后核对待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "15.0 SDK 函数真机枚举"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r5/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 实机 HandlerCreative15.point_color_swatches 读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 全量隔离实机 HandlerCreative15.point_color_swatches 读回"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L05",
+      "title": "细节锐化、光学矫正、Guided Upright 与三原色校准",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "spiked_live",
+      "oracle": "垂直畸变视觉复核 + 重开读回",
+      "verification_scope": "S2 真机报告确认暴露 getRange。畸变修复及重开视觉验收待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "getRange 函数探针"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L06",
+      "title": "AI 降噪、Raw Details 与 Super Resolution",
+      "tiers": [
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "enhanceDigest + 100% 暗部噪点对比",
+      "verification_scope": "计划书记为 Denoise 已实测。S2 真机枚举 toggleEnhance、changeDenoiseAmount 与 getEnhancePanelState。Raw Details 和 Super Resolution Oracle 待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "Enhance 系列 SDK 函数枚举"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L07",
+      "title": "AI 镜头模糊 (Lens Blur) 与主体自动定焦",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "焦段参数回读 + 边缘过渡检查",
+      "verification_scope": "Lightroom Classic 15.0 真机隔离目录实测 HandlerCreative15.lens_blur_bokeh（读取实机 RAW id=57 镜头模糊散景状态），原 RAW 与插件 SHA-256 精确恢复；焦段写入视觉复核待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "镜头模糊 SDK 函数枚举"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r5/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 实机 HandlerCreative15.lens_blur_bokeh 读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 全量隔离实机 HandlerCreative15.lens_blur_bokeh 读回"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L08",
+      "title": "全套 AI 蒙版与布尔蒙版代数",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "list_masks 电平对账 + 旧蒙版零丢失 + 导出画面一致",
+      "verification_scope": "stdio 验证 TOOLSETS=all 工具暴露。S2 枚举 intersectWithCurrentMask 与 duplicateAndInvertMask。跨重开和导出 Oracle 待补。",
+      "evidence": [
+        {
+          "path": "tests/test_lightroom_mcp_local.mjs",
+          "coverage": "stdio 工具暴露"
+        },
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "真机蒙版函数枚举"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L09",
+      "title": "AI 消除（去反光/除路人/除尘/生成消除）",
+      "tiers": [
+        "T2",
+        "T4"
+      ],
+      "status": "verified_mcp",
+      "oracle": "100% ROI 伪影检查 + 变体切换读回",
+      "verification_scope": "Lightroom Classic 15.0 真机隔离目录实测 HandlerCreative15.ai_reflection_removal（通过原生 LrDevelopController.goToRemove() 激活移除工具后读回 isSupported=true, enabled=true, amount=100, quality=\"preview\"）；除路人与生成消除变体切换待按实拍样本补验。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "去反光、除路人及消除系列函数枚举"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r5/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 实机证实去反光面板前置条件（需激活移除工具）"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 实机 goToRemove() + ai_reflection_removal 面板状态读回通过"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L10",
+      "title": "HDR 编辑模式、Adaptive Profile 与预设/配置强度",
+      "tiers": [
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "HDR 元数据与导出校验",
+      "verification_scope": "Lightroom Classic 15.0 隔离重开会话通过 MCP stdio 实测 lightroom_hdr_and_profiles（hdr10-pq 色彩契约通过，写入并读回 HDREditMode=True、HDRMaxValue=4、PresetAmount=125 及目录交接清单，原 .cr2 哈希不变）；S2 实证 LrC 15.0 SDK 未暴露 toggleHdrEditMode，故采用 XMP+set_develop_settings 显式路径。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "HDR 候选函数缺失的实证"
+        },
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.py",
+          "coverage": "XMP HDR 字段、嵌套 Look 强度、ACR 原样复制与 HDR 契约拒绝"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "XMP 命名空间与 .acr 伴随文件往返/顺序不变性蜕变测试"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 隔离重开会话 MCP stdio HDR10-PQ 契约与 XMP 读写通过"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L11",
+      "title": "代表图定调 → 白名单批量同步与跨机匹配",
+      "tiers": [
+        "T1",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "组内曝光/肤色方差收敛 + 离群抽检",
+      "verification_scope": "已收编 lightroom_batch_sync。stdio 核对注册和本地入口，组内方差收敛待验。",
+      "evidence": [
+        {
+          "path": "tests/test_lightroom_mcp_local.mjs",
+          "coverage": "stdio 工具注册"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L12",
+      "title": "HDR 曝光融合与全景拼合",
+      "tiers": [
+        "T3",
+        "T4"
+      ],
+      "status": "verified_mcp",
+      "oracle": "接缝重影检查 + ICC/16-bit/DNG 核验",
+      "verification_scope": "lightroom_merge_photo_series 经 stdio 产出 uint16 TIFF。全景接缝、DNG 和真实目录往返待补。",
+      "evidence": [
+        {
+          "path": "tests/test_lightroom_mcp_local.mjs",
+          "coverage": "stdio 产生 16-bit TIFF 测试"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L13",
+      "title": "XMP Sidecar 往返与 LrC ↔ Photoshop 闭环",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "源 RAW 哈希不变 + 回传副本入目录与叠放",
+      "verification_scope": "Lightroom Classic 15.0 隔离目录跨重开实测通过 lightroom_xmp_sidecar（inspect + patch-copy Exposure2012=0.4）、真实 .cr2 导出 4272×2848 JPEG 与 Layer 3 物理 DRC（sRGB IEC61966-2.1, 240 DPI, violations=[]），源 .cr2 与模板目录 SHA-256 精确零变动；LrC↔PS 联动叠放由离线管道与 S2 editInPhotoshop 覆盖。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/lightroom-15/spike-lightroom-15.json",
+          "coverage": "editInPhotoshop 函数枚举"
+        },
+        {
+          "path": "evidence/bootstrap-adobe/lightroom-acceptance.json",
+          "coverage": "RAW 保留计数"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "XMP 命名空间与 .acr 伴随文件往返不变性验证"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/lightroom-r11/live-e2e-lightroom.json",
+          "coverage": "Lightroom 15.0 隔离重开 XMP 往返、4272×2848 真机 JPEG 导出与 Layer 3 物理 DRC"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "L14",
+      "title": "联机拍摄 (Tether)、画册、打印与幻灯片",
+      "tiers": [
+        "T4"
+      ],
+      "status": "scaffolded_offline",
+      "oracle": "真实交付文件与目录状态核对",
+      "verification_scope": "离线覆盖 RAW/TIFF 摄入哈希、虚拟副本初调清单和打印画册交接。实机目录导入与印刷成品待验收。",
+      "evidence": [
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.py",
+          "coverage": "增量扫描、任务清单独占写入、实际图像尺寸、DPI、ICC 和出血几何"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R01",
+      "title": "DIT 校验拷贝、媒体管理、代理与智能箱",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "源/目标校验清单一致 + 零离线媒体",
+      "verification_scope": "计划书标为部分 MCP 覆盖。S3 报告隔离工程导入样本，完整校验拷贝、代理与智能箱 Oracle 待补。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "隔离工程导入计数"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R02",
+      "title": "语音转录、声纹分离、口播精剪与静音删除",
+      "tiers": [
+        "T1",
+        "T3"
+      ],
+      "status": "spiked_live",
+      "oracle": "字幕-波形对齐误差 < 40ms + 零误吞字",
+      "verification_scope": "S3 在真实 Timeline 检出 RippleDeleteSilence。转录、声纹分离与对齐尚待实测。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "RippleDeleteSilence 真机探针"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R03",
+      "title": "精确剪辑（移动/修剪/删间隙/转场/拷贝属性）",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "时间码闭环核对 + 间隙表检查",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_timeline_ops_212，验证 CopyAttributes（opacity=93.0）、SetRightOffset（145→146）且左偏移零漂移。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "偏移与属性 API 探针"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机 CopyAttributes 与 SetRightOffset"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机 CopyAttributes 与 SetRightOffset"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 CopyAttributes 与 SetRightOffset（恢复 1 帧修剪）"
+        }
+      ],
+      "p50_ms": 77.214,
+      "p95_ms": 606.726,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机时间线属性复制与修剪",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          77.13,
+          77.214,
+          665.561
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "title": "多机位同步、自动对齐与 SmartSwitch 宽景切换",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "重开工程验证逐段持久化机位 ID 与声画同步",
+      "verification_scope": "已收编 resolve_rank_wide_camera、resolve_smart_switch 和 resolve_edit_clip_drp。离线 XML DOM 结构测试覆盖剪辑，完整机位与声画同步 Oracle 待补。",
+      "evidence": [
+        {
+          "path": "tests/test_resolve_mcp_local.py",
+          "coverage": "本地 MCP 工具注册"
+        },
+        {
+          "path": "tests/test_edit_resolve_clip.py",
+          "coverage": "离线 DRP 剪辑结构"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R05",
+      "title": "恒定变速、倒放与速度斜坡 (Speed Ramp)",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "GetSourceStart/EndFrame 跨度比对 + 帧抽检",
+      "verification_scope": "计划书确认恒定和倒放 SetSpeed。速度斜坡、源帧跨度和帧抽检待补。",
+      "evidence": [
+        {
+          "path": "tests/test_edit_resolve_clip.py",
+          "coverage": "离线速度处理"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R06",
+      "title": "剪辑页 ResolveFX / OpenFX 挂载与参数控制",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "效果列表读回 + 渲染前后像素差异",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_clip_effects_212：枚举 95 个 OFX、挂载“高斯模糊”、保存并重开工程读回持久化效果并干净删除。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "剪辑效果 API 探针"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机 95 个 OFX 枚举、挂载、重开读回与删除"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机 OFX 挂载、重开持久化与删除"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 95 OFX 枚举、挂载、重开持久化与删除"
+        }
+      ],
+      "p50_ms": 1207.918,
+      "p95_ms": 1267.213,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机 OFX 挂载+工程重开+删除",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          1273.801,
+          1207.918,
+          1141.935
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "title": "字幕轨、逐词高亮与语音合成",
+      "tiers": [
+        "T2"
+      ],
+      "status": "verified_cli",
+      "oracle": "渲染抽帧核对中文字体、断行与安全区",
+      "verification_scope": "CLI 状态来自计划书。本轮提供的证据清单未给出可对应的渲染回执。",
+      "evidence": [],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R08",
+      "title": "色彩管理（RCM / ACES 2.0）与节点树拓扑",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "describe_grade 读回节点工具 + 测试色块校验",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_describe_grade_i18n，实时将中文 UI 工具名（“一级平衡”、“饱和度，色相与亮度 混合”）规范化为 canonical ID 并读回 CDL。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "真实节点图及本地化工具"
+        },
+        {
+          "path": "tests/test_core_kernel.mjs",
+          "coverage": "离线色彩契约"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机中文节点工具规范化与 CDL 读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机中文节点工具规范化与 CDL 读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测中文节点工具规范化与 CDL 读回"
+        }
+      ],
+      "p50_ms": 304.046,
+      "p95_ms": 10557.38,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机中文节点工具规范化与 CDL 读回",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          304.046,
+          11696.639,
+          300.238
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "title": "一级/二级调色（色轮/曲线/窗口/限定器/ColorSlice/Warper）",
+      "tiers": [
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "verify_grade + 示波器数值 + 21.2 实机重开渲染",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_drx_grade_tiered：生成 tier-1 DRX（1,487 字节）、实机 ApplyGradeFromDRX 并保存重开工程读回 Saturation=1.34 与节点标签“AI Generated Grade”。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "保存、关闭、重开及 CDL 读回"
+        },
+        {
+          "path": "tests/test_phase3_tail_and_pipelines.py",
+          "coverage": "三层校准准入、未标注 LUT 拦截、真实 DRX 编解码和原件别名防覆盖"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机 DRX 生成、应用与重开读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机 DRX 生成、应用与重开读回"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "DRX tier-1 编解码往返等价与原件防覆写蜕变测试"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 tier-1 DRX 生成、应用与重开 Saturation=1.34 读回"
+        }
+      ],
+      "p50_ms": 1553.286,
+      "p95_ms": 1934.433,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机 tier-1 DRX 生成+应用+重开读回",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          1553.286,
+          1976.783,
+          1362.35
+        ]
+      }
+    },
+    {
+      "id": "R10",
+      "title": "自动调色、参考图仿色、DCTL 与 3D LUT",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "Parade/矢量肤色线 + ΔE + 禁止无元数据 LUT 盲配 CST",
+      "verification_scope": "计划书记为基础 DCTL/LUT 已接 MCP。本轮同时加了未知 LUT 的离线 CST 守卫。",
+      "evidence": [
+        {
+          "path": "tests/test_core_kernel.mjs",
+          "coverage": "无声明 .cube 的离线拦截"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R11",
+      "title": "Magic Mask v2 与 SAM 2.1 动态主体追踪",
+      "tiers": [
+        "T1",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "逐关键帧抽检遮挡漂移与可编辑 Alpha",
+      "verification_scope": "已收编 resolve_track_subject_matte 和 resolve_apply_subject_matte。完整遮挡和可编辑 Alpha Oracle 待补。",
+      "evidence": [
+        {
+          "path": "tests/test_resolve_mcp_local.py",
+          "coverage": "本地 Resolve MCP 工具注册"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R12",
+      "title": "Fusion 2D/3D 合成、USD Hydra 2.0 与动态图形",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "GetToolList() 回读 + ExportFrame 视觉核对",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 无头隔离实测 resolve_fusion_comp_builder（resolve-r5）：通过 ExportFusionComp → SaveProject → Close/LoadProject → OpenPage(\"fusion\") → ImportFusionComp → SaveProject 双重重开闭环持久化验证，重开工程读回 Phase4Title 与 Phase4Transform 节点；USD Hydra 2.0 3D 场景待补。",
+      "evidence": [
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 -nogui 实机 Fusion DAG 当次写入读回与重开边界记录"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "Fusion .setting Lua DAG 确定性生成与转义往返测试"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 Fusion .comp 双重重开持久化验证"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R13",
+      "title": "Fairlight 混音台（EQ/动态/总线/声道映射/标准化）",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "ITU-R BS.1770-5 LUFS & True Peak 实测核验",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 隔离实测 AnalyzeAudioLevels（TruePeak=-4.14 dBTP、Integrated=-20.70 LUFS），并由 FFmpeg 9.0.2 蜕变/差分校准证实响度误差 0.05 LU、真峰值 0.01 dB。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "AnalyzeAudioLevels 真机探针"
+        },
+        {
+          "path": "tests/test_core_kernel.py",
+          "coverage": "合成音频 EBU R128 测试"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 实机 ITU-R BS.1770 响度与真峰值分析"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "FFmpeg 9.0.2 音频增益单调性与响度/真峰值差分校准"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 ITU-R BS.1770 响度（-20.70 LUFS / -4.14 dBTP）"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R14",
+      "title": "Fairlight 片段音量关键帧、轨道自动化与第三方 VST3",
+      "tiers": [
+        "T2",
+        "T3"
+      ],
+      "status": "verified_mcp",
+      "oracle": "导出 WAV 动态包络与相位对齐检查",
+      "verification_scope": "已收编 resolve_edit_clip_drp 和 resolve_render_vst_stem。XML 离线回归覆盖片段编辑，WAV 相位和包络待补。",
+      "evidence": [
+        {
+          "path": "tests/test_resolve_mcp_local.py",
+          "coverage": "本地 MCP 工具注册"
+        },
+        {
+          "path": "tests/test_edit_resolve_clip.py",
+          "coverage": "离线 DRP 剪辑结构"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R15",
+      "title": "Fairlight AI 音频（人声隔离/对白均衡/全景声）",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "SNR 提升 + 响度范围 LRA 达标",
+      "verification_scope": "计划书记为基础 MCP 能力。全景声、SNR 和完整 LRA Oracle 待补。",
+      "evidence": [],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R16",
+      "title": "零副作用帧审视与多帧接触表",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "播放头位置零漂移 + 帧时间码精确吻合",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_export_frame_fixed（offset 0 与 10），证实播放头位置零漂移且相邻帧像素差异明确。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "原生 ExportFrame 计时与播放头读回"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机 resolve_export_frame_fixed 无漂移出帧"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机 resolve_export_frame_fixed 无漂移出帧"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测 resolve_export_frame_fixed 零漂移出帧"
+        }
+      ],
+      "p50_ms": 212.807,
+      "p95_ms": 231.88,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机 resolve_export_frame_fixed 双偏移出帧",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          233.999,
+          145.75,
+          212.807
+        ]
+      }
+    },
+    {
+      "id": "R17",
+      "title": "多规格交付、HDR 10-bit 质检与异步渲染恢复",
+      "tiers": [
+        "T1",
+        "T2"
+      ],
+      "status": "verified_mcp",
+      "oracle": "完整解码 0 报错 + ffprobe NCLC/CICP + EBU R128",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 无头隔离实测 resolve_verify_deliverable_3layer（resolve-r5）：真实 NVENC H.264 渲染 phase4-delivery.mp4（1920×1080, 24 fps, yuv420p, bt709/bt709/bt709, tv），通过 84 帧全解（0 黑帧/冻结/彩条）、-21.2 LUFS、-4.2 dBTP、violations=[] 的三层物理 DRC，且生产偏好 SHA-256 零变动。",
+      "evidence": [
+        {
+          "path": "tests/test_core_kernel.py",
+          "coverage": "FFmpeg 合成媒体物理 DRC"
+        },
+        {
+          "path": "tests/test_resolve_mcp_local.py",
+          "coverage": "本地 MCP 工具注册"
+        },
+        {
+          "path": "tests/test_metamorphic_and_differential.py",
+          "coverage": "真实 BT.709 视频亮度单调性、黑帧/彩条与 FFmpeg 差分神谕校准"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测真实 NVENC H.264 成片与 84 帧三层物理 DRC"
+        }
+      ],
+      "p50_ms": null,
+      "p95_ms": null,
+      "latency": null
+    },
+    {
+      "id": "R18",
+      "title": "Resolve 21.2 全新 Photo 页面批量调色导出",
+      "tiers": [
+        "T1"
+      ],
+      "status": "verified_mcp",
+      "oracle": "相册重开读回节点图、评分与导图色彩",
+      "verification_scope": "DaVinci Resolve Studio 21.2.0.6 两轮无头隔离实测 resolve_photo_album_212：实机复现官方 #336（AddToPhotoAlbum 返回 null，触发 PHOTO_ALBUM_EMPTY_RETURN）并验证绕行路径 create_from_photos 实机建册成功（photo_count=1）。",
+      "evidence": [
+        {
+          "path": "runs/phase0-spikes-20261126/resolve-212/spike-resolve-212.json",
+          "coverage": "Photo 相册及导出 API 枚举"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve/live-e2e-resolve.json",
+          "coverage": "首轮 Resolve 21.2 实机复现 #336 与 create_from_photos 建册"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r2/live-e2e-resolve.json",
+          "coverage": "复测 Resolve 21.2 实机复现 #336 与 create_from_photos 建册"
+        },
+        {
+          "path": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+          "coverage": "Resolve 21.2 8/8 全绿终测复现 #336 与 create_from_photos 建册通过"
+        }
+      ],
+      "p50_ms": 1342.146,
+      "p95_ms": 1411.275,
+      "latency": {
+        "evidence": "runs/phase4-live-e2e-20261126/resolve-r5/live-e2e-resolve.json",
+        "scope": "三轮 Resolve 21.2.0.6 实机 Photo 相册建册与 #336 保护",
+        "method": "linear_interpolation",
+        "samples_ms": [
+          1342.146,
+          1418.956,
+          488.383
+        ]
+      }
+    }
+  ]
+}

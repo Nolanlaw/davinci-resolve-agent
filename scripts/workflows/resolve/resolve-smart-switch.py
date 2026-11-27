@@ -49,7 +49,7 @@ def main():
     if args.drp.suffix.lower() != ".drp" or args.drp.exists():
         parser.error("Choose a new .drp output path")
 
-    setup = runpy.run_path(str(ROOT / "scripts/resolve-runtime.py"))
+    setup = runpy.run_path(str(ROOT / "scripts/production-resolve.py"))
     require = setup["require"]
     setup["setup"]()
     import DaVinciResolveScript as dvr

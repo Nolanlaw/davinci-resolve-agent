@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "creative_resolve": {
+      "command": "${PYTHON_BIN}",
+      "args": [
+        "-B",
+        "-X",
+        "utf8",
+        "${CREATIVE_AGENT_ROOT}/scripts/resolve-mcp-local.py"
+      ],
+      "cwd": "${CREATIVE_AGENT_ROOT}",
+      "env": {
+        "NODE_BIN": "${NODE_BIN}",
+        "RESOLVE_MCP_LOG_FILE": "",
+        "DAVINCI_RESOLVE_MCP_UPDATE_MODE": "off"
+      }
+    }
+  }
+}

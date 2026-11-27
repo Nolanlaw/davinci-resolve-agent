@@ -6,23 +6,19 @@ import time
 import math
 from pathlib import Path
 
-if len(sys.argv) != 8 or sys.argv[1] in ("--help", "-h"):
-    print("Usage: render-candidates.py LIBRARY OUT PROJECT TIMELINE STEM ATTEMPTS captions|no-captions")
-    sys.exit(0 if "--help" in sys.argv or "-h" in sys.argv else 2)
-library = sys.argv[1]
-root, out = Path(__file__).resolve().parents[3], Path(sys.argv[2]).resolve()
+root,out = map(Path,sys.argv[1:3])
 out.mkdir(parents=True,exist_ok=True)
 name,timeline_name,stem=sys.argv[3:6]
 n=int(sys.argv[6])
 is_captions=sys.argv[7]=="captions"
 if not 1 <= n <= 12:
     raise ValueError("Choose 1 to 12 native render attempts")
-ns=runpy.run_path(str(root/"scripts/resolve-runtime.py"))
+ns=runpy.run_path(str(root/"scripts/production-resolve.py"))
 ns["setup"]()
 import DaVinciResolveScript as d
 req=ns["require"]; app=req(d.scriptapp("Resolve"),"Resolve")
 pm=app.GetProjectManager()
-req((pm.GetCurrentDatabase() or {}).get("DbName")==library,"isolated library")
+req((pm.GetCurrentDatabase() or {}).get("DbName")=="Creative Agent Production","isolated library")
 active=pm.GetCurrentProject()
 req(not active or active.GetName() in ("Untitled Project", name), "target project or empty active project")
 proj=req(pm.LoadProject(name),"load saved QA project")

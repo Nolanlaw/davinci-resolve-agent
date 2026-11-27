@@ -1,0 +1,10 @@
+[mcp_servers.creative_resolve]
+command = "${PYTHON_BIN}"
+args = ["-B","-X","utf8","${CREATIVE_AGENT_ROOT}/scripts/resolve-mcp-local.py"]
+cwd = "${CREATIVE_AGENT_ROOT}"
+enabled_tools = ["resolve_control","project_manager","project_manager_folders","project_manager_database","project_settings","media_storage","media_pool","media_pool_item","timeline","timeline_markers","timeline_item","timeline_frame","render","resolve_rank_wide_camera","resolve_smart_switch","resolve_edit_clip_drp","resolve_track_subject_matte","resolve_apply_subject_matte","resolve_render_vst_stem","resolve_verify_render","resolve_export_frame_fixed","resolve_clip_effects_212","resolve_timeline_ops_212","resolve_photo_album_212","resolve_describe_grade_i18n","resolve_fusion_comp_builder","resolve_verify_deliverable_3layer","resolve_daemon_control","resolve_drx_grade_tiered"]
+
+[mcp_servers.creative_resolve.env]
+NODE_BIN = "${NODE_BIN}"
+RESOLVE_MCP_LOG_FILE = ""
+DAVINCI_RESOLVE_MCP_UPDATE_MODE = "off"

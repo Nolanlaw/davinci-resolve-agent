@@ -5,13 +5,11 @@ check for transient broad horizontal corruption, not a generic video grader.
 """
 import argparse
 import json
-import os
-import shutil
 import subprocess
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-FFMPEG = (Path(os.environ["FFMPEG_BIN"]) / "ffmpeg.exe" if os.environ.get("FFMPEG_BIN") else shutil.which("ffmpeg") or "ffmpeg")
+FFMPEG=ROOT/"runtime/ffmpeg/ffmpeg-9.0.2-essentials_build/bin/ffmpeg.exe"
 
 def deltas(a,b,c,w,h):
     strengths=[]
