@@ -1,6 +1,6 @@
-drpkit
-fastmcp>=2.0.0
-mcp>=1.6.0
+mcp[cli]>=1.30,<2
+pyaaf2>=1.7.1
 Pillow>=10.0.0
 numpy>=1.26.0
 tifffile>=2024.1.0
+pywin32>=306; sys_platform == "win32"

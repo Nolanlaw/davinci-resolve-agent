@@ -11,6 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOLVE_ROOT = ROOT / "upstream" / "resolve"
+DRPKIT_ROOT = ROOT / "upstream" / "drpkit"
 VENV = ROOT / "runtime" / "resolve" / ".venv"
 VENV_SITE = VENV / "Lib" / "site-packages"
 DLL_HANDLES = {}
@@ -26,7 +27,7 @@ def configure_runtime():
     os.environ["RESOLVE_SCRIPT_LIB"] = str(lib)
     os.environ.setdefault("RESOLVE_MCP_LOG_FILE", "")
 
-    extra_paths = (RESOLVE_ROOT, VENV_SITE, VENV_SITE / "win32", VENV_SITE / "win32" / "lib",
+    extra_paths = (RESOLVE_ROOT, DRPKIT_ROOT, VENV_SITE, VENV_SITE / "win32", VENV_SITE / "win32" / "lib",
                    VENV_SITE / "pythonwin", api / "Modules", ROOT / "scripts", ROOT / "scripts" / "mcp")
     for entry in reversed(extra_paths):
         if entry.is_dir() and str(entry) not in sys.path:
