@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/badge/Release-v0.2.0-2da44e?style=flat-square)](https://github.com/Nolanlaw/davinci-resolve-agent/releases/tag/v0.2.0)
 [![Host](https://img.shields.io/badge/DaVinci%20Resolve%20Studio-21.2.0.6%2B-ff6b35?style=flat-square)](https://www.blackmagicdesign.com/products/davinciresolve)
 [![Live E2E](https://img.shields.io/badge/Headless%20Live%20E2E-8%2F8%20PASS-2da44e?style=flat-square)](#verified-real-host-benchmarks)
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781?style=flat-square)](LICENSE)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
 
 **English** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Agent Skill](SKILL.md)
 
@@ -53,9 +53,8 @@ flowchart LR
 
 ---
 
-## Visual Demo (Pre-Public Media Slot)
+## Planned demos
 
-> _Repository is currently **Private**. Before any public release, drop 2–3 real workflow visuals or clips here:_
 > - `docs/media/demo-smartswitch-multicam.gif` — YuNet wide-angle ranking + SmartSwitch multicam cut & DRP persistence
 > - `docs/media/demo-fusion-drx.png` — Headless Fusion `.comp` + tier-1 DRX grade reopen readback
 > - `docs/media/demo-3layer-drc.png` — Real NVENC H.264 render passing 84-frame full decode + EBU R128 report
@@ -166,9 +165,10 @@ python scripts/spikes/live-e2e-resolve.py --out-dir ./runs/live-resolve
 
 - [ ] Full-length commercial showcase chaining SmartSwitch + SAM 2.1 + VST3 + HDR10 PQ delivery
 - [ ] Cross-app `Lightroom Classic ↔ Photoshop ↔ DaVinci Resolve` live studio pipeline
-- [ ] `uvx` packaging & GitHub Actions CI prior to public release
+- [ ] `uvx` packaging & GitHub Actions CI
 
 ## Third-Party Notices & License
 
 - Third-party open-source dependencies (MIT; optional SAM 2 Apache-2.0) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`.
-- Original code in this private repository is currently **All Rights Reserved** — see [LICENSE](LICENSE).
+- Copyright (c) 2026 Nolanlaw. The project’s original code and documentation are licensed under the [Apache License 2.0](LICENSE).
+- DaVinci Resolve, third-party components and model weights remain subject to their own licenses.

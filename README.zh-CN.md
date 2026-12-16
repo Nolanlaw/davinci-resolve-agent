@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/badge/Release-v0.2.0-2da44e?style=flat-square)](https://github.com/Nolanlaw/davinci-resolve-agent/releases/tag/v0.2.0)
 [![Host](https://img.shields.io/badge/DaVinci%20Resolve%20Studio-21.2.0.6%2B-ff6b35?style=flat-square)](https://www.blackmagicdesign.com/products/davinciresolve)
 [![Live E2E](https://img.shields.io/badge/无头实机实测-8%2F8%20全绿-2da44e?style=flat-square)](#实机基准与验证结果)
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781?style=flat-square)](LICENSE)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
 
 [English](README.md) · **简体中文** · [更新日志](CHANGELOG.md) · [Agent Skill](SKILL.md)
 
@@ -51,9 +51,8 @@ flowchart LR
 
 ---
 
-## 视觉演示区（公开前预留）
+## 计划中的演示
 
-> 当前仓库为 **Private 私有状态**，公开前可在此放入 2–3 组实测截图或演示 GIF：
 > - `docs/media/demo-smartswitch-multicam.gif` —— YuNet 宽景排序 + SmartSwitch 多机位切点与 DRP 持久化
 > - `docs/media/demo-fusion-drx.png` —— 无头 Fusion `.comp` + tier-1 DRX 调色重开回读
 > - `docs/media/demo-3layer-drc.png` —— 真实 NVENC H.264 渲染通过 84 帧全解 + EBU R128 验收报告
@@ -163,4 +162,5 @@ python scripts/spikes/live-e2e-resolve.py --out-dir ./runs/live-resolve
 ## 第三方声明与版权许可
 
 - 上游第三方开源组件（MIT；可选 SAM 2 为 Apache-2.0）详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。
-- 本私有仓库自研代码当前保留全部权利（**All Rights Reserved**），详见 [LICENSE](LICENSE)。
+- 本项目的原创代码和文档采用 [Apache License 2.0](LICENSE)。Copyright (c) 2026 Nolanlaw.
+- DaVinci Resolve、第三方组件和模型权重遵循各自的许可条款。
